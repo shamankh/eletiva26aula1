@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce</title>
+    <style>
+        :root {
+            --primary-color: #e67e22;
+            --bg-color: #fdf2e9;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .menu-container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            border-top: 8px solid var(--primary-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn-iniciar {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-iniciar:hover {
+            background-color: #d35400;
+            transform: translateY(-3px);
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 0.9em;
+            color: #95a5a6;
+        }
+
+        footer a { color: var(--primary-color); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="menu-container">
+        <h1>Expedição Brasil Doce 🍬</h1>
+        <p class="subtitle">Bem-vindo à nossa viagem culinária!<br>Prepare-se para explorar as regiões, organizar receitas e testar seus conhecimentos matemáticos na cozinha.</p>
+        
+        <a href="fase1.html" class="btn-iniciar">Iniciar Expedição</a>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>
+        Desenvolvido pelo Prof. Me. Christopher De Andrade Cardoso | <a href="https://www.youtube.com/@razoesfilosoficas" target="_blank">Canal Razões Filosóficas</a>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce - Fase 3</title>
+    <style>
+        :root {
+            --primary-color: #9b59b6; 
+            --bg-color: #f4f1f8;
+            --text-color: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .progress-badge {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .instructions {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .game-board {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 900px;
+            flex-wrap: wrap;
+        }
+
+        /* Cartões de Receita */
+        .recipe-card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            width: 320px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .recipe-card h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px dashed #bdc3c7;
+            padding-bottom: 10px;
+            font-size: 1.4em;
+        }
+
+        .ingredient-line {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+
+        .number-box {
+            background-color: #ecf0f1;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-right: 10px;
+            color: #34495e;
+            display: inline-block;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        /* Entradas do Aluno */
+        .math-input {
+            width: 60px;
+            padding: 8px;
+            font-size: 1.1em;
+            border: 2px solid var(--primary-color);
+            border-radius: 5px;
+            margin-right: 10px;
+            text-align: center;
+            font-weight: bold;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .math-input:focus {
+            border-color: #8e44ad;
+            box-shadow: 0 0 5px rgba(155, 89, 182, 0.5);
+        }
+
+        /* Área da Panela */
+        .cooking-area {
+            width: 100%;
+            max-width: 650px;
+            margin-top: 30px;
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .pot-container {
+            font-size: 5em;
+            margin: 20px 0;
+            transition: transform 0.3s;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+            animation-iteration-count: infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        button.cook-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        button.cook-btn:hover { background-color: #8e44ad; transform: translateY(-2px); }
+        button.cook-btn:active { transform: translateY(1px); }
+
+        /* Modal */
+        .feedback-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 1000;
+            border-top: 8px solid var(--success);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .feedback-modal.error { border-top-color: var(--danger); }
+        .feedback-modal.error h2 { color: var(--danger); }
+        .feedback-modal h2 { margin-top: 0; color: var(--success); font-size: 1.8em; }
+        .feedback-modal p { line-height: 1.6; font-size: 1.1em; color: #34495e; margin-bottom: 20px; }
+        
+        .feedback-modal button {
+            padding: 12px 30px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+            z-index: 999;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            background-color: #fff;
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        footer a { color: var(--primary-color); text-decoration: none; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>O Desafio da Proporção 🧮</h1>
+        <div class="progress-badge" id="progress-text">Desafio 1 de 6</div>
+        <div class="instructions" id="story-text">
+            </div>
+    </header>
+
+    <div class="game-board">
+        <div class="recipe-card">
+            <h2>Receita Original</h2>
+            <div id="original-ingredients">
+                </div>
+        </div>
+
+        <div class="recipe-card" style="border: 3px solid var(--primary-color);">
+            <h2 id="target-title">A Nossa Receita</h2>
+            <div id="target-ingredients">
+                </div>
+        </div>
+    </div>
+
+    <div class="cooking-area">
+        <div class="pot-container" id="pot">🥘</div>
+        <button class="cook-btn" onclick="cozinhar()">Misturar e Cozinhar!</button>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="feedback-modal" id="feedback">
+        <h2 id="modal-title"></h2>
+        <div id="feedback-text"></div>
+        <button onclick="handleModalClick()" id="modal-btn">Continuar</button>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>
+        Desenvolvido pelo Prof. Me. Christopher De Andrade Cardoso | <a href="https://www.youtube.com/@razoesfilosoficas" target="_blank">Canal Razões Filosóficas</a>
+    </footer>
+
+    <script>
+        // Banco de Dados dos 6 Desafios
+        const desafios = [
+            {
+                nome: "Brigadeiro",
+                historia: "A receita rende pouco e a turma é grande. Calcule o <strong>DOBRO (x2)</strong> dos ingredientes!",
+                tituloAlvo: "Receita (Dobro)",
+                multiplicador: 2,
+                ingredientes: [
+                    { nome: "lata(s) de Leite Condensado", qtde: 1 },
+                    { nome: "colher(es) de Manteiga", qtde: 1 },
+                    { nome: "colheres de Chocolate em pó", qtde: 3 }
+                ]
+            },
+            {
+                nome: "Cocada Nordestina",
+                historia: "Vamos fazer cocada para a festa da escola! Precisamos do <strong>TRIPLO (x3)</strong> da receita.",
+                tituloAlvo: "Receita (Triplo)",
+                multiplicador: 3,
+                ingredientes: [
+                    { nome: "cocos frescos ralados", qtde: 2 },
+                    { nome: "xícaras de Açúcar", qtde: 2 },
+                    { nome: "xícara(s) de Água", qtde: 1 }
+                ]
+            },
+            {
+                nome: "Cuca de Goiabada",
+                historia: "Essa receita de Cuca do Sul é muito grande. Quero fazer só a <strong>METADE (÷2)</strong> para tomar café em casa.",
+                tituloAlvo: "Receita (Metade)",
+                multiplicador: 0.5,
+                ingredientes: [
+                    { nome: "ovos", qtde: 4 },
+                    { nome: "xícaras de Farinha", qtde: 4 },
+                    { nome: "colheres de Manteiga", qtde: 2 }
+                ]
+            },
+            {
+                nome: "Doce de Pequi",
+                historia: "É época de pequi no Centro-Oeste! Vamos fazer o <strong>QUÁDRUPLO (x4)</strong> para vender na feira de ciências.",
+                tituloAlvo: "Receita (Quádruplo)",
+                multiplicador: 4,
+                ingredientes: [
+                    { nome: "caroços de Pequi", qtde: 10 },
+                    { nome: "xícaras de Açúcar", qtde: 2 },
+                    { nome: "litro(s) de Água", qtde: 1 }
+                ]
+            },
+            {
+                nome: "Creme de Cupuaçu",
+                historia: "Temos pouca polpa de cupuaçu do Norte. Vamos fazer apenas <strong>UM TERÇO (÷3)</strong> da receita original.",
+                tituloAlvo: "Receita (1/3)",
+                multiplicador: 0.3333, // Representação de divisão por 3
+                ingredientes: [
+                    { nome: "gramas de Polpa de Cupuaçu", qtde: 300 },
+                    { nome: "latas de Creme de Leite", qtde: 3 },
+                    { nome: "colheres de Açúcar", qtde: 6 }
+                ]
+            },
+            {
+                nome: "Bolo de Milho",
+                historia: "Último desafio! Festa gigante na escola, precisamos multiplicar a receita do Bolo de Milho por <strong>CINCO (x5)</strong>!",
+                tituloAlvo: "Receita (x5)",
+                multiplicador: 5,
+                ingredientes: [
+                    { nome: "espigas de Milho", qtde: 3 },
+                    { nome: "xícara(s) de Leite", qtde: 1 },
+                    { nome: "colheres de Manteiga", qtde: 2 },
+                    { nome: "ovos", qtde: 3 }
+                ]
+            }
+        ];
+
+        let faseAtual = 0;
+        let isSuccessState = false;
+
+        // Função para carregar a fase na tela
+        function carregarFase() {
+            const desafio = desafios[faseAtual];
+            
+            document.getElementById('progress-text').innerText = `Desafio ${faseAtual + 1} de ${desafios.length}: ${desafio.nome}`;
+            document.getElementById('story-text').innerHTML = desafio.historia;
+            document.getElementById('target-title').innerText = desafio.tituloAlvo;
+            document.getElementById('pot').innerHTML = "🥘";
+
+            const origContainer = document.getElementById('original-ingredients');
+            const targetContainer = document.getElementById('target-ingredients');
+            
+            origContainer.innerHTML = '';
+            targetContainer.innerHTML = '';
+
+            desafio.ingredientes.forEach((ing, index) => {
+                // Monta lado original
+                origContainer.innerHTML += `
+                    <div class="ingredient-line">
+                        <span class="number-box">${ing.qtde}</span> ${ing.nome}
+                    </div>
+                `;
+
+                // Monta lado do aluno (calcula o valor esperado secretamente)
+                let valorEsperado = Math.round(ing.qtde * desafio.multiplicador);
+                
+                targetContainer.innerHTML += `
+                    <div class="ingredient-line">
+                        <input type="number" id="input-${index}" class="math-input" min="0" data-expected="${valorEsperado}" placeholder="?"> ${ing.nome}
+                    </div>
+                `;
+            });
+        }
+
+        // Função executada ao clicar em Cozinhar
+        function cozinhar() {
+            const inputs = document.querySelectorAll('.math-input');
+            const pot = document.getElementById('pot');
+            let todasCorretas = true;
+            let camposVazios = false;
+
+            inputs.forEach(input => {
+                if(input.value === "") camposVazios = true;
+                
+                let valorDigitado = parseInt(input.value);
+                let valorEsperado = parseInt(input.getAttribute('data-expected'));
+                
+                if(valorDigitado !== valorEsperado) {
+                    todasCorretas = false;
+                }
+            });
+
+            if (camposVazios) {
+                mostrarModal("Faltam Ingredientes! 🛑", "<p>Você esqueceu de preencher algumas quantidades. Preencha todos os campos com números.</p>", false);
+                return;
+            }
+
+            if (todasCorretas) {
+                // Acertou
+                pot.innerHTML = "✨🥘✨";
+                isSuccessState = true;
+                
+                setTimeout(() => {
+                    if(faseAtual === desafios.length - 1) {
+                        mostrarModal("Parabéns, Chef! 🏆", "<p><strong>Você completou todos os desafios matemáticos!</strong></p><p>Sabe dobrar, dividir e multiplicar receitas. A culinária brasileira agradece!</p>", true, true);
+                    } else {
+                        mostrarModal("Matemática Exata! 🌟", "<p>A proporção está perfeita. A textura e o sabor ficaram incríveis!</p><p>Preparado para a próxima receita?</p>", true, false);
+                    }
+                }, 500);
+            } else {
+                // Errou
+                pot.innerHTML = "💥🥘💨";
+                pot.classList.add('shake');
+                isSuccessState = false;
+                
+                setTimeout(() => {
+                    pot.classList.remove('shake');
+                    mostrarModal(
+                        "Deu Ruim na Panela! 🚨", 
+                        `<p><strong>Lembra do Slide 8?</strong> Se as quantidades forem alteradas sem manter a mesma proporção matemática para todos os ingredientes, a receita dá errado!</p>
+                         <p style="color:#e74c3c;">Revise seus cálculos e tente novamente.</p>`, 
+                        false, false
+                    );
+                    setTimeout(() => { pot.innerHTML = "🥘"; }, 1000);
+                }, 800);
+            }
+        }
+
+        function mostrarModal(titulo, texto, isSuccess, isFinal) {
+            const modal = document.getElementById('feedback');
+            const btn = document.getElementById('modal-btn');
+            
+            document.getElementById('modal-title').innerText = titulo;
+            document.getElementById('feedback-text').innerHTML = texto;
+            
+            if (isSuccess) {
+                modal.classList.remove('error');
+                if (isFinal) {
+                    btn.innerText = "Finalizar Expedição";
+                } else {
+                    btn.innerText = "Próximo Desafio";
+                }
+            } else {
+                modal.classList.add('error');
+                btn.innerText = "Corrigir Cálculos";
+            }
+
+            document.getElementById('overlay').style.display = 'block';
+            modal.style.display = 'block';
+        }
+
+        function handleModalClick() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('feedback').style.display = 'none';
+
+            if (isSuccessState) {
+                if (faseAtual < desafios.length - 1) {
+                    faseAtual++;
+                    carregarFase();
+                } else {
+                    alert("Você concluiu todas as fases do jogo Brasil Doce!");
+                    // Aqui futuramente você pode colocar um window.location.href para voltar ao Menu
+                }
+            }
+        }
+
+        // Inicia o jogo na Fase 0
+        window.onload = carregarFase;
+
+    </script>
+</body>
+</html>

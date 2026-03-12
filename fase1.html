@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce - Fase 1</title>
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --bg-color: #f7f1e3;
+            --text-color: #2c2c54;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .instructions {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* Container das regiões organizado em grade/linhas */
+        .regions-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .region-dropzone {
+            background-color: #fff;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            padding: 15px;
+            width: 220px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .region-dropzone.drag-over {
+            background-color: #e8f8f5;
+            border-color: #1abc9c;
+            transform: scale(1.05);
+        }
+
+        .region-dropzone h3 {
+            margin: 0 0 10px 0;
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        /* Container dos doces na parte inferior */
+        .sweets-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+        }
+
+        .sweet-item {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: grab;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background-color 0.2s;
+            user-select: none;
+            font-size: 1.1em;
+        }
+
+        .sweet-item:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        /* Estilo melhorado para o Modal de textos longos */
+        .feedback-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: left; /* Alinhado à esquerda para facilitar leitura */
+            z-index: 1000;
+            border-top: 8px solid #1abc9c;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto; /* Permite rolar se a tela for pequena */
+        }
+
+        .feedback-modal h2 {
+            margin-top: 0;
+            color: #1abc9c;
+            text-align: center;
+            font-size: 1.8em;
+        }
+
+        .feedback-modal p {
+            line-height: 1.6;
+            font-size: 1.1em;
+            color: #34495e;
+            margin-bottom: 20px;
+        }
+
+        .feedback-modal button {
+            display: block;
+            margin: 0 auto;
+            padding: 12px 30px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .feedback-modal button:hover {
+            background: #ff4757;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px); /* Efeito bonito de desfoque no fundo */
+            z-index: 999;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            background-color: #fff;
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* Remove margem do doce quando jogado na caixa */
+        .region-dropzone .sweet-item {
+            margin-top: 10px;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Expedição Brasil Doce 🍬</h1>
+        <div class="instructions">
+            <strong>Missão:</strong> Arraste os doces e ingredientes abaixo para a sua região de origem ou de maior influência cultural.
+        </div>
+    </header>
+
+    <div class="game-board">
+        <div class="regions-container">
+            <div class="region-dropzone" data-region="norte"><h3>Norte</h3></div>
+            <div class="region-dropzone" data-region="nordeste"><h3>Nordeste</h3></div>
+            <div class="region-dropzone" data-region="centro-oeste"><h3>Centro-Oeste</h3></div>
+            <div class="region-dropzone" data-region="sudeste"><h3>Sudeste</h3></div>
+            <div class="region-dropzone" data-region="sul"><h3>Sul</h3></div>
+        </div>
+
+        <div class="sweets-container" id="sweets-bank">
+            <div class="sweet-item" draggable="true" data-target="nordeste">Cocada</div>
+            <div class="sweet-item" draggable="true" data-target="sul">Cuca</div>
+            <div class="sweet-item" draggable="true" data-target="sudeste">Brigadeiro</div>
+            <div class="sweet-item" draggable="true" data-target="norte">Doce de Cupuaçu</div>
+            <div class="sweet-item" draggable="true" data-target="centro-oeste">Doce de Pequi</div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="feedback-modal" id="feedback">
+        <h2>Muito Bem! 🎉</h2>
+        <div id="feedback-text"></div>
+        <button onclick="closeFeedback()">Continuar Expedição</button>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>
+        Desenvolvido pelo Prof. Me. Christopher De Andrade Cardoso | <a href="https://www.youtube.com/@razoesfilosoficas" target="_blank">Canal Razões Filosóficas</a>
+    </footer>
+
+    <script>
+        const sweets = document.querySelectorAll('.sweet-item');
+        const dropzones = document.querySelectorAll('.region-dropzone');
+        let acertos = 0;
+
+        // Textos expandidos com História, Geografia e Economia
+        const mensagens = {
+            'nordeste': `
+                <p><strong>A Cocada no Nordeste:</strong> Você acertou!</p>
+                <p><strong>História:</strong> A cocada tem raízes profundas na cultura africana e foi desenvolvida nas senzalas durante o Brasil Colonial. As escravizadas utilizavam o coco, abundante na costa, misturado ao melaço da cana.</p>
+                <p><strong>Economia:</strong> Historicamente, reflete o auge do Ciclo da Cana-de-Açúcar. Hoje, a produção de cocadas (branca, queimada, com frutas) é uma fonte vital de renda para milhares de famílias de doceiras e movimenta o forte turismo gastronômico na região nordestina.</p>
+            `,
+            'sul': `
+                <p><strong>A Cuca no Sul:</strong> Resposta perfeita!</p>
+                <p><strong>História:</strong> A Cuca deriva da palavra alemã <em>Kuchen</em> (bolo). Ela chegou ao Brasil com os imigrantes europeus no século XIX, principalmente alemães, que adaptaram suas receitas tradicionais aos ingredientes disponíveis por aqui.</p>
+                <p><strong>Economia:</strong> A venda de cucas, geleias e outros doces coloniais é o motor econômico de muitas cidades pequenas do interior do Sul. Elas são a atração principal de diversas rotas turísticas e feiras rurais, gerando renda focada na agricultura familiar e na produção de trigo.</p>
+            `,
+            'sudeste': `
+                <p><strong>O Brigadeiro no Sudeste:</strong> Exatamente!</p>
+                <p><strong>História:</strong> Surgiu na década de 1940, em São Paulo, durante a campanha presidencial do Brigadeiro Eduardo Gomes. Como era pós-guerra e faltava leite fresco e açúcar, as mulheres usaram leite condensado e chocolate em pó para fazer doces e arrecadar fundos.</p>
+                <p><strong>Economia:</strong> O Sudeste concentra a maior indústria de laticínios e chocolates do país. Hoje, o brigadeiro deixou de ser apenas doce de festa infantil e criou um mercado bilionário de "docerias gourmet" e confeitarias especializadas, gerando muitos empregos na região.</p>
+            `,
+            'norte': `
+                <p><strong>Doces Amazônicos no Norte:</strong> Correto!</p>
+                <p><strong>História:</strong> O uso do cupuaçu, açaí, buriti e bacuri vem da sabedoria dos povos indígenas que habitam a Amazônia há milênios. A confeitaria do Norte adaptou essas frutas potentes para compotas, balas e cremes.</p>
+                <p><strong>Economia:</strong> Esses doces são essenciais para a <em>bioeconomia</em>. O extrativismo sustentável dessas frutas gera renda para comunidades ribeirinhas e cooperativas na floresta. Além disso, a exportação de polpas de frutas amazônicas para o resto do Brasil e para o mundo é um mercado em franca expansão.</p>
+            `,
+            'centro-oeste': `
+                <p><strong>O Pequi no Centro-Oeste:</strong> Na mosca!</p>
+                <p><strong>História:</strong> O pequi é o fruto símbolo do bioma Cerrado. Fortemente enraizado na cultura goiana e mato-grossense, ele é muito usado em pratos salgados, mas também rende excelentes doces em calda e licores típicos da região.</p>
+                <p><strong>Economia:</strong> O pequi é conhecido como o "ouro do cerrado". A coleta do fruto é uma atividade sazonal que garante a sobrevivência de muitas comunidades tradicionais (extrativistas). O beneficiamento do pequi para a indústria de alimentos movimenta a economia local e preserva o bioma ao dar valor à árvore em pé.</p>
+            `
+        };
+
+        // Lógica de arrastar (Drag)
+        sweets.forEach(sweet => {
+            sweet.addEventListener('dragstart', () => {
+                sweet.classList.add('dragging');
+            });
+
+            sweet.addEventListener('dragend', () => {
+                sweet.classList.remove('dragging');
+            });
+        });
+
+        // Lógica de soltar (Drop) nas regiões
+        dropzones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                
+                const draggingSweet = document.querySelector('.dragging');
+                if (!draggingSweet) return;
+
+                const targetRegion = draggingSweet.getAttribute('data-target');
+                const zoneRegion = zone.getAttribute('data-region');
+
+                if (targetRegion === zoneRegion) {
+                    // Acertou!
+                    zone.appendChild(draggingSweet);
+                    draggingSweet.setAttribute('draggable', 'false');
+                    draggingSweet.style.cursor = 'default';
+                    showFeedback(mensagens[targetRegion]);
+                    acertos++;
+
+                    if(acertos === 5) {
+                        setTimeout(() => {
+                            document.getElementById('feedback-text').innerHTML = `
+                                <p style="text-align:center; font-size:1.2em;"><b>Você completou o Mapa dos Sabores do Brasil!</b></p>
+                                <p style="text-align:center;">Agora você já sabe como o clima, a história e a economia moldam os doces que comemos.</p>
+                                <p style="text-align:center; color:#e74c3c; font-weight:bold;">Está pronto para o desafio da Fase 2 na cozinha?</p>
+                            `;
+                            document.querySelector('#feedback h2').innerText = "Fase 1 Concluída! 🏆";
+                            document.getElementById('overlay').style.display = 'block';
+                            document.getElementById('feedback').style.display = 'block';
+                        }, 500);
+                    }
+                } else {
+                    // Errou!
+                    draggingSweet.style.backgroundColor = '#e74c3c';
+                    setTimeout(() => {
+                        draggingSweet.style.backgroundColor = 'var(--primary-color)';
+                    }, 500);
+                }
+            });
+        });
+
+        function showFeedback(htmlContent) {
+            document.getElementById('feedback-text').innerHTML = htmlContent;
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('feedback').style.display = 'block';
+        }
+
+        function closeFeedback() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('feedback').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
